@@ -71,6 +71,7 @@
           - RMCAttachmentRailFlashlight
           - RMCAttachmentMagneticHarness
       rmc-aslot-underbarrel:
+        locked: true
         startingAttachable: RMCAttachmentBipod
         whitelist:
           tags:
