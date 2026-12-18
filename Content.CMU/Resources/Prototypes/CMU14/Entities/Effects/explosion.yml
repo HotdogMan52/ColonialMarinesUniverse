@@ -122,8 +122,8 @@
   id: CMUIEDStrong
   damagePerIntensity:
     types:
-      Blunt: 14
-      Heat: 14
+      Blunt: 7
+      Heat: 7
       Structural: 634
   tileBreakChance: [0, 0.5, 1]
   tileBreakIntensity: [0, 10, 30]
