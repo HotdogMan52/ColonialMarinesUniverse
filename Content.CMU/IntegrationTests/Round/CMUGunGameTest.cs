@@ -704,8 +704,8 @@ public sealed class CMUGunGameTest : GameTest
                 Assert.That(SComp<MetaDataComponent>(spare).EntityPrototype!.ID, Is.EqualTo(stage.Magazine?.Id), stage.Weapon?.Id);
             var slots = Server.System<ItemSlotsSystem>();
             if (SEntMan.HasComponent<ItemSlotsComponent>(gun.Value)
-                && slots.TryGetSlot(gun.Value, "gun_magazine", out var slot))
-                Assert.That(slots.CanInsert(gun.Value, slot, spares[0], body, swap: true), Is.True, stage.Weapon?.Id);
+                && slots.TryGetSlot(gun.Value, "gun_magazine", out var magazineSlot))
+                Assert.That(slots.CanInsert(gun.Value, magazineSlot, spares[0], body, swap: true), Is.True, stage.Weapon?.Id);
         }
     }
 }
