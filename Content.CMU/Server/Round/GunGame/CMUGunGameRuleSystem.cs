@@ -114,22 +114,22 @@ public sealed partial class CMUGunGameRuleSystem : GameRuleSystem<CMUGunGameRule
         var opener = RobustRandom.Pick(rule.Pistols);
         var weapons = rule.Weapons.Concat(rule.Pistols).Where(s => s != opener).ToList();
         var threats = rule.Threats.ToList();
-        var xenos = rule.Xenos.SkipLast(1).ToList();
+        var xenos = rule.Xenos.ToList();
         RobustRandom.Shuffle(weapons);
         RobustRandom.Shuffle(threats);
         RobustRandom.Shuffle(xenos);
 
-        // Use distinct gaps between weapons, leaving a weapon immediately before the finale.
+        // Reserve the first shuffled xeno for the finale. Place the rest between guns.
         var ladder = new List<CMUGunGameStage>(32) { opener };
-        ladder.AddRange(weapons.Take(21));
+        ladder.AddRange(weapons.Take(23));
         var gaps = Enumerable.Range(1, ladder.Count - 1).ToList();
         RobustRandom.Shuffle(gaps);
-        var creatures = threats.Take(4).Concat(xenos.Take(5)).ToList();
+        var creatures = threats.Take(4).Concat(xenos.Skip(1).Take(3)).ToList();
         RobustRandom.Shuffle(creatures);
         var index = 0;
         foreach (var gap in gaps.Take(creatures.Count).OrderDescending())
             ladder.Insert(gap, creatures[index++]);
-        ladder.Add(rule.Xenos[^1]);
+        ladder.Add(xenos[0]);
         return ladder;
     }
 

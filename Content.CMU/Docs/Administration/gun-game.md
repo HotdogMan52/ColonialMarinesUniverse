@@ -28,7 +28,7 @@ Music starts off. Your playlist, volume, shuffle and playback preferences are sa
 
 OOC stays available during Gun Game. Admins can still toggle it for the round.
 
-Everyone follows the same 32-stage ladder, including late joiners. Each round starts with a random pistol and ends as a Ravager. The server picks 22 weapons, four creature threats and six xenos including those two stages. No stage repeats. At least one weapon separates every pair of nonhuman stages.
+Everyone follows the same 32-stage ladder, including late joiners. The server picks 24 guns, four creature threats and four xenos. Each round starts with a random pistol and ends as one of the four randomly selected xenos. Ravagers and their strains are excluded. No stage repeats. At least one gun separates every pair of nonhuman stages.
 
 The six possible threats are the ape, invasive carp, spider biomorph, grunt biomorph, Wendigo and Lesser Wendigo. Arena biomorphs cannot spread infection, and creatures can attack others of their own kind.
 
@@ -46,9 +46,9 @@ Gun Game players see warm daylight outdoors, indoors and in caves. Walls still b
 
 Edit the four lists in [gun_game.yml](../../Resources/Prototypes/CMU14/RoundSetup/GameModes/gun_game.yml). Keep each weapon or creature unique across the lists.
 
-- `pistols` supplies the opener. Unused pistols join `weapons` for the remaining 21 gun stages. Keep at least one pistol and at least 22 guns in total.
+- `pistols` supplies the opener. Unused pistols join `weapons` for the remaining 23 gun stages. Keep at least one pistol and at least 24 guns in total.
 - `threats` needs at least four playable creatures.
-- `xenos` needs at least six castes or strains. Its last entry is the guaranteed finale. The server draws five from the rest.
+- `xenos` needs at least four castes or strains. Any of them can be the finale.
 
 Use a playable entity prototype for `body`, including a direct strain prototype for a specialized xeno. The optional `label` is a Fluent key for the stage name. Gun stages use a loaded `weapon` prototype and a matching `magazine`. The pouch holds two spare magazines, speedloaders or handfuls of shells.
 

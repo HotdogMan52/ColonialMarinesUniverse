@@ -22,6 +22,7 @@ using Content.Shared.CMU14.Round.GunGame;
 using Content.Shared.CMU14.Threats.Mobs.Biomorph;
 using Content.Shared.CMU14.Threats.Mobs.Wendigo.Pack;
 using Content.Shared.CMU14.util;
+using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.GameTicking;
@@ -51,8 +52,8 @@ public sealed class CMUGunGameTestLateJoin : GameTest
 {
     public override PoolSettings PoolSettings => new() { Dirty = true, InLobby = true };
 
-    [Test, CancelAfter(300000)]
-    public async Task FullRimKeepsAnObserverViewUntilASpawnOpens()
+    [TestCase(false), TestCase(true), CancelAfter(300000)]
+    public async Task FullRimKeepsAnObserverViewUntilASpawnOpens(bool readyAtStart)
     {
         var ticker = Server.System<GameTicker>();
         var minds = Server.System<SharedMindSystem>();
@@ -62,6 +63,7 @@ public sealed class CMUGunGameTestLateJoin : GameTest
         await Server.WaitAssertion(() =>
         {
             ticker.SetGamePreset("CMUGunGame");
+            ticker.ToggleReady(ServerSession!, readyAtStart);
             ticker.StartRound(true);
             rule = SEntMan.EntityQuery<CMUGunGameRuleComponent>().Single();
             // Fill a bounded part of the actual arena without creating a full inventory for every opponent.
@@ -73,15 +75,22 @@ public sealed class CMUGunGameTestLateJoin : GameTest
                 rule.Players.Add(blocker, new CMUGunGamePlayer(blocker, "Occupant", default) { Body = blocker });
             }
 
-            ticker.MakeJoinGame(ServerSession!, EntityUid.Invalid);
+            if (readyAtStart)
+            {
+                var fighter = rule.Players[minds.GetMind(ServerSession!.UserId)!.Value];
+                Assert.That(ServerSession.AttachedEntity, Is.EqualTo(fighter.Body));
+                Server.System<MobStateSystem>().ChangeMobState(fighter.Body, MobState.Dead, origin: fighter.Body);
+            }
+            else
+                ticker.MakeJoinGame(ServerSession!, EntityUid.Invalid);
 
             Assert.That(ticker.UserHasJoinedGame(ServerSession!), Is.True);
             waiting = rule.Players[minds.GetMind(ServerSession!.UserId)!.Value];
             Assert.That(waiting.Respawning, Is.True);
-            Assert.That(SEntMan.HasComponent<GhostComponent>(ServerSession.AttachedEntity), Is.True);
         });
 
         await Pair.RunSeconds(1);
+        await Server.WaitAssertion(() => Assert.That(SEntMan.HasComponent<GhostComponent>(ServerSession!.AttachedEntity), Is.True));
         await Client.WaitAssertion(() =>
         {
             var view = Client.ResolveDependency<Robust.Client.Player.IPlayerManager>().LocalEntity;
@@ -385,20 +394,28 @@ public sealed class CMUGunGameTest : GameTest
             Assert.That(rule.Pistols.Count, Is.GreaterThan(1));
             Assert.That(rule.Threats.Count, Is.GreaterThan(4));
             Assert.That(configured.Select(s => (s.Weapon ?? s.Body).Id), Is.Unique);
+            foreach (var xeno in rule.Xenos)
+            {
+                var lineage = SProtoMan.EnumerateAllParents<EntityPrototype>(xeno.Body.Id, includeSelf: true);
+                Assert.That(lineage.Select(p => p.id), Does.Not.Contain("RMCXenoRavagerBase"), xeno.Body.Id);
+            }
+            var finales = new HashSet<CMUGunGameStage>();
             CheckRoll(order);
             for (var i = 0; i < 100; i++)
                 CheckRoll(system.RollLadder(rule));
+            Assert.That(finales.Count, Is.GreaterThan(1), "The final xeno should vary across rounds.");
 
             void CheckRoll(IReadOnlyList<CMUGunGameStage> roll)
             {
                 Assert.That(roll.Count, Is.EqualTo(32));
                 Assert.That(rule.Pistols, Does.Contain(roll[0]));
-                Assert.That(roll[^1].Body.Id, Is.EqualTo("CMXenoRavager"));
+                Assert.That(rule.Xenos, Does.Contain(roll[^1]));
+                finales.Add(roll[^1]);
                 Assert.That(roll, Is.SubsetOf(configured));
                 Assert.That(roll.Select(s => (s.Weapon ?? s.Body).Id), Is.Unique);
-                Assert.That(roll.Count(s => s.Weapon != null), Is.EqualTo(22));
+                Assert.That(roll.Count(s => s.Weapon != null), Is.EqualTo(24));
                 Assert.That(roll.Count(rule.Threats.Contains), Is.EqualTo(4));
-                Assert.That(roll.Count(rule.Xenos.Contains), Is.EqualTo(6));
+                Assert.That(roll.Count(rule.Xenos.Contains), Is.EqualTo(4));
                 for (var i = 1; i < roll.Count; i++)
                     Assert.That(roll[i].Weapon != null || roll[i - 1].Weapon != null, Is.True);
             }
@@ -685,6 +702,10 @@ public sealed class CMUGunGameTest : GameTest
             Assert.That(spares, Has.Count.EqualTo(2), stage.Weapon?.Id);
             foreach (var spare in spares)
                 Assert.That(SComp<MetaDataComponent>(spare).EntityPrototype!.ID, Is.EqualTo(stage.Magazine?.Id), stage.Weapon?.Id);
+            var slots = Server.System<ItemSlotsSystem>();
+            if (SEntMan.HasComponent<ItemSlotsComponent>(gun.Value)
+                && slots.TryGetSlot(gun.Value, "gun_magazine", out var slot))
+                Assert.That(slots.CanInsert(gun.Value, slot, spares[0], body, swap: true), Is.True, stage.Weapon?.Id);
         }
     }
 }
