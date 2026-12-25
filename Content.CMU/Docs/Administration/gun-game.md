@@ -26,6 +26,8 @@ Music starts off. Your playlist, volume, shuffle and playback preferences are sa
 
 ## Playing
 
+OOC stays available during Gun Game. Admins can still toggle it for the round.
+
 Everyone follows the same 32-stage ladder, including late joiners. Each round starts with a random pistol and ends as a Ravager. The server picks 22 weapons, four creature threats and six xenos including those two stages. No stage repeats. At least one weapon separates every pair of nonhuman stages.
 
 The six possible threats are the ape, invasive carp, spider biomorph, grunt biomorph, Wendigo and Lesser Wendigo. Arena biomorphs cannot spread infection, and creatures can attack others of their own kind.
@@ -54,7 +56,9 @@ The default `radius` is 32 tiles. Each `moveInterval` of 90 seconds starts a new
 
 Joins, respawns and forced teleports use the same connected, walkable ground. The search starts `spawnOffset` tiles beyond the border and spans three times `spawnSpacing`. Both settings default to 6, so players land at least 38 and less than 56 tiles from the center.
 
-The server searches outward for a spot at least six tiles from other fighters and out of sight within the game's 16-tile examine range. If all available spots are exposed, it picks the one visible to the fewest opponents. It rechecks the floor before placing each player, excluding blocked tiles, space, empty or void floors, lava, chasms and tile fires. If no safe spot meets the spacing requirement, it retries after half a second.
+The server searches outward for a spot at least six tiles from other fighters and out of sight within the game's 16-tile examine range. If all available spots are exposed, it picks the one visible to the fewest opponents. It rechecks the floor before placing each player, excluding blocked tiles, space, empty or void floors, lava, chasms and tile fires.
+
+When no spot has six tiles of clearance, the server picks the spot farthest from its nearest fighter, keeping at least one tile of clearance. If the entire rim is full, incoming players and fighters waiting to respawn get an observer view. The server retries every half second and puts them into the fight automatically when a spot opens.
 
 ## Playtest
 
