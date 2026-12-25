@@ -94,8 +94,9 @@
     snap:
     - Wall
   components:
-  # cmu edit start: deep water for the Can't Swim and Fear of Water traits
+  # cmu edit start: deep water for the Can't Swim and Fear of Water traits and dynamite fishing
   - type: CMUTraitDeepWater
+  - type: BlastFishable
   # cmu edit end
   - type: Sprite
     drawdepth: Overlays

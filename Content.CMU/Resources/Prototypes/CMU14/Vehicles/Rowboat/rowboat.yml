@@ -1,0 +1,74 @@
+- type: entity
+  id: CMURowboat
+  name: rowboat
+  description: A small boat with one seat. Buckle in to row.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/rowboat.rsi
+    drawdepth: BelowMobs
+    layers:
+    - state: boat
+      map: [ "hull" ]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.BoatVisuals.Rowing:
+        hull:
+          True: { state: rowing }
+          False: { state: boat }
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      world:
+        shape:
+          !type:PhysShapeAabb
+          bounds: -0.45,-0.7,0.45,1.7
+        density: 500
+        mask:
+        - Impassable
+        - HighImpassable
+        - LowImpassable
+        - LargeMobLayer
+        layer:
+        - LargeMobLayer
+  - type: Vehicle
+    movementKind: Grid
+    transferDamage: false
+  - type: CMUVehicleSeats
+    seatPrototype: CMURowboatSeat
+    seats:
+    - id: driver
+      name: cmu-vehicle-seat-driver
+      offset: 0,0
+      exit: 0.95,0
+      driver: true
+  - type: InputMover
+  - type: GridVehicleMover
+    maxSpeed: 2
+    maxReverseSpeed: 2
+    acceleration: 1
+    deceleration: 2
+    turnInPlace: true
+  - type: Boat
+  - type: Pullable
+  - type: SlowOnPull
+    slowdowns:
+    - multiplier: 0.15
+      whitelist:
+        components:
+        - MobState
+
+- type: entity
+  id: CMURowboatSeat
+  name: seat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BoatSeat
+  - type: Physics
+    bodyType: Static
+    canCollide: false
+  - type: Strap
+    position: Stand

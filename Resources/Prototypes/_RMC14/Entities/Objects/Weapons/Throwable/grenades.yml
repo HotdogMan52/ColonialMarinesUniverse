@@ -5,6 +5,9 @@
   name: grenade
   description: Duck and cover.
   components:
+    # cmu edit start: dynamite fishing comp
+  - type: BlastFishing
+    # cmu edit end
   - type: Explosive
     explosionType: RMC
   - type: ExplosionResistance
