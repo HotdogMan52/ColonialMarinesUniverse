@@ -14,6 +14,10 @@
         {
             "name": "rowing",
             "directions": 4
+        },
+        {
+            "name": "wrecked",
+            "directions": 4
         }
     ]
 }

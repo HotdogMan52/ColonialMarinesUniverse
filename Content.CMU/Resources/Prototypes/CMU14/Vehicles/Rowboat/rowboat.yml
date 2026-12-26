@@ -1,7 +1,7 @@
 - type: entity
   id: CMURowboat
   name: rowboat
-  description: A small boat with one seat. Buckle in to row.
+  description: A small boat with one seat. 
   components:
   - type: Sprite
     sprite: CMU14/Structures/vehicles/rowboat.rsi
@@ -53,8 +53,62 @@
     deceleration: 2
     turnInPlace: true
   - type: Boat
+  - type: RequireProjectileTarget
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:SpawnWreckBehavior
+        wreck: CMURowboatWreck
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
   - type: Pullable
   - type: Rotatable
+
+- type: entity
+  id: CMURowboatWreck
+  name: rowboat wreckage
+  description: What is left of a small boat.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/rowboat.rsi
+    drawdepth: FloorObjects
+    state: wrecked
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: CMUZPhysics
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          RMCPlankWood1:
+            min: 5
+            max: 10
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
 
 - type: entity
   id: CMURowboatSeat
