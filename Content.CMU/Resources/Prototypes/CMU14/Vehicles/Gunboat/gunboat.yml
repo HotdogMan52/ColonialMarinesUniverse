@@ -30,6 +30,11 @@
     energy: 1.5
     softness: 1
     color: "#ffe2b0"
+  - type: CMUHullRepair
+    heal: 50               # fixed per weld
+    delay: 10               # seconds per weld
+    fuel: 10                # welder fuel per weld
+    permanentFraction: 0.15
   - type: Vehicle
     movementKind: Grid
     transferDamage: false
@@ -63,7 +68,7 @@
       exit: -1.6,1.4
   - type: InputMover
   - type: GridVehicleMover
-    maxSpeed: 5
+    maxSpeed: 7
     maxReverseSpeed: 1.5
     acceleration: 2
     deceleration: 2
@@ -79,6 +84,7 @@
         !type:DamageTrigger
         damage: 800
       behaviors:
+      - !type:EmptyAllContainersBehaviour
       - !type:SpawnWreckBehavior
         wreck: CMUGunboatWreck
       - !type:PlaySoundBehavior
@@ -87,6 +93,17 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: Rotatable
+  - type: Storage
+    maxItemSize: Large
+    grid:
+    - 0,0,13,5
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
 
 - type: entity
   parent: CMUM2CDoorGunDropship
@@ -202,7 +219,7 @@
       params:
         volume: -4
   - type: RMCSelectiveFire
-    baseFireRate: 5
+    baseFireRate: 6
   - type: ItemSlots
     slots:
       gun_magazine:
