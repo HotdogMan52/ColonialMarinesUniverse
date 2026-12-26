@@ -67,3 +67,14 @@
     canCollide: false
   - type: Strap
     position: Stand
+
+- type: craftRecipe
+  id: CMUCraftRowboat
+  name: cmu-craft-recipe-rowboat
+  output: CMURowboat
+  time: 30
+  tools:
+  - Hammering
+  consumables:
+  - stack: RMCWood
+    amount: 50
