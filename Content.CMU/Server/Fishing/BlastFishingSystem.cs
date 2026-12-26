@@ -21,10 +21,10 @@ namespace Content.Server.CMU14.Fishing;
 public sealed partial class BlastFishingSystem : EntitySystem
 {
     [Dependency] private SharedAudioSystem _audio = default!;
-    [Dependency] private CMUParticleEffectSystem _particles = default!;
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private EntityTableSystem _entityTable = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private CMUParticleEffectSystem _particles = default!;
     [Dependency] private IPrototypeManager _proto = default!;
     [Dependency] private IRobustRandom _random = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
@@ -55,7 +55,6 @@ public sealed partial class BlastFishingSystem : EntitySystem
 
         var table = ent.Comp.FishTable;
         var count = _random.Next(ent.Comp.MinFish, ent.Comp.MaxFish + 1);
-
         var spread = ent.Comp.Spread;
 
         // Spawn after the blast so the fish aren't destroyed by it.
@@ -63,9 +62,7 @@ public sealed partial class BlastFishingSystem : EntitySystem
     }
 
     private bool IsInWater(EntityCoordinates coords)
-    {
-        return _lookup.GetEntitiesInRange<BlastFishableComponent>(coords, 0.1f).Count > 0;
-    }
+        => _lookup.GetEntitiesInRange<BlastFishableComponent>(coords, 0.1f).Count > 0;
 
     private void SpawnFish(EntityCoordinates coords, ProtoId<EntityTablePrototype> table, int count, float spread)
     {

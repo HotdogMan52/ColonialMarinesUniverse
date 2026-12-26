@@ -20,7 +20,7 @@ public sealed partial class BlastFishingComponent : Component
 
     [DataField]
     public float Spread = 2f;
-    
+
     [DataField]
     public TimeSpan Delay = TimeSpan.FromSeconds(1);
 }

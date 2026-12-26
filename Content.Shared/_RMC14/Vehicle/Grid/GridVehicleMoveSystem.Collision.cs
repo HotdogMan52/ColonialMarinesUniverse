@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Boats;
+using Content.Shared.CMU14.Boats; // CMU14
 using System;
 using System.Numerics;
 using System.Collections.Generic;
@@ -2026,6 +2026,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
     private void PredictRunover(EntityUid vehicle, EntityUid mob, MobStateComponent mobState)
     {
+        // CMU14: boats never run anyone over.
         if (HasComp<BoatComponent>(vehicle) || !ShouldPredictVehicleInteractions(vehicle))
             return;
 

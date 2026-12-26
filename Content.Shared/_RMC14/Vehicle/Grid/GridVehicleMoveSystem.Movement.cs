@@ -1,4 +1,4 @@
-using Content.Shared.CMU14.Boats;
+using Content.Shared.CMU14.Boats; // CMU14
 using Content.Shared._RMC14.Xenonids.Weeds;
 using System;
 using System.Collections.Generic;
@@ -257,6 +257,7 @@ public sealed partial class GridVehicleMoverSystem : EntitySystem
 
         var profile = GetDriveProfile(uid, mover); // CMU14
         var waterCoords = Transform(uid).Coordinates;
+        // CMU14: boats ignore the land vehicles' water drag.
         if (!HasComp<BoatComponent>(uid) &&
             _rmcMap.HasAnchoredEntityEnumerator<VehicleWaterSlowTileComponent>(waterCoords, out var waterTile) &&
             _rmcWater.IsActiveWater(waterTile.Owner, uid) &&

@@ -2,6 +2,7 @@ using System.Numerics;
 using Content.Client.Graphics;
 using Content.Shared._RMC14.Vehicle;
 using Content.Shared.Buckle.Components;
+using Content.Shared.CMU14.Boats;
 using Content.Shared.CMU14.Vehicle.Open;
 using Content.Shared.Jittering;
 using Content.Shared.Rotation;
@@ -10,7 +11,6 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
-using Content.Shared.CMU14.Boats;
 
 namespace Content.Client.CMU14.Vehicle;
 
@@ -71,8 +71,10 @@ public sealed class CMUVehicleSeatVisualSystem : EntitySystem
         var seats = EntityQueryEnumerator<CMUVehicleSeatComponent, StrapComponent, TransformComponent>();
         while (seats.MoveNext(out var seatUid, out var seat, out var strap, out var seatXform))
         {
+            // Boat rowers keep their normal sprite.
             if (HasComp<BoatSeatComponent>(seatUid))
                 continue;
+
             if (strap.BuckledEntities.Count == 0 || seat.Vehicle is not { } vehicle || seatXform.ParentUid != vehicle)
                 continue;
 
