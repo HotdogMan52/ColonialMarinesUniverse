@@ -88,6 +88,7 @@
   - type: InteractionOutline
   - type: Physics
     bodyType: Dynamic
+    canCollide: false
   - type: CMUZPhysics
   - type: Damageable
     damageModifierSet: Wood
