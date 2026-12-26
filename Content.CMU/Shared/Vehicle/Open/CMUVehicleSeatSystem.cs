@@ -235,6 +235,7 @@ public sealed class CMUVehicleSeatSystem : EntitySystem
         foreach (var data in ent.Comp.Seats)
         {
             var seat = SpawnAttachedTo(data.Prototype ?? ent.Comp.SeatPrototype, new EntityCoordinates(ent, data.Offset));
+            _transform.SetLocalRotation(seat, data.Rotation);
             _metaData.SetEntityName(seat, Loc.GetString(data.Name));
 
             var comp = EnsureComp<CMUVehicleSeatComponent>(seat);

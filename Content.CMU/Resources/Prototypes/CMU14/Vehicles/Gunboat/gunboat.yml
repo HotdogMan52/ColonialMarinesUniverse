@@ -1,0 +1,261 @@
+- type: entity
+  id: CMUGunboat
+  name: gunboat
+  description: A small armored boat with a helm and three gun mounts.
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/gunboat.rsi
+    drawdepth: BelowMobs
+    state: boat
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+  - type: Fixtures
+    fixtures:
+      world:
+        shape:
+          !type:PhysShapeAabb
+          bounds: -1,-2.45,1,2.45
+        density: 500
+        mask:
+        - Impassable
+        - HighImpassable
+        - LowImpassable
+        - LargeMobLayer
+        layer:
+        - LargeMobLayer
+  - type: PointLight
+    radius: 6
+    energy: 1.5
+    softness: 1
+    color: "#ffe2b0"
+  - type: Vehicle
+    movementKind: Grid
+    transferDamage: false
+  - type: CMUVehicleSeats
+    seatPrototype: CMURowboatSeat
+    seats:
+    - id: driver
+      name: cmu-vehicle-seat-driver
+      offset: -0.1,0.18
+      exit: 1.6,0
+      driver: true
+    - id: bow
+      autoSeat: false
+      name: cmu-vehicle-seat-gunboat-bow
+      prototype: CMUGunboatMountM2C
+      offset: 0,-1.5
+      exit: 1.6,-1.4
+    - id: port
+      autoSeat: false
+      name: cmu-vehicle-seat-gunboat-port
+      prototype: CMUGunboatMountM2C
+      offset: 0.75,1
+      rotation: 90
+      exit: 1.6,0.9
+    - id: starboard
+      autoSeat: false
+      name: cmu-vehicle-seat-gunboat-starboard
+      prototype: CMUGunboatMountM60
+      offset: -0.75,1.44
+      rotation: -90
+      exit: -1.6,1.4
+  - type: InputMover
+  - type: GridVehicleMover
+    maxSpeed: 5
+    maxReverseSpeed: 1.5
+    acceleration: 2
+    deceleration: 2
+    turnInPlace: true
+  - type: Boat
+  - type: RequireProjectileTarget
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 800
+      behaviors:
+      - !type:SpawnWreckBehavior
+        wreck: CMUGunboatWreck
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Rotatable
+
+- type: entity
+  parent: CMUM2CDoorGunDropship
+  id: CMUGunboatMountM2C
+  name: M2C gun mount
+  description: An M2C heavy machine gun on a swiveling pintle.
+  suffix: Gunboat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BoatSeat # keeps the gunner's sprite facing the gun and out of the water
+  - type: Transform # the inherited nest is anchored, which would leave the mount on the tile
+    anchored: false
+    gridTraversal: false
+  - type: CMUDoorGunVisual
+    northSouthGunOffset: 0,0
+  - type: Sprite
+    sprite: CMU14/Objects/Weapons/Guns/DoorGuns/Gunboat/m2c.rsi
+    noRot: true
+    offset: 0,0.25 # the gun sits on a pedestal above the deck
+    granularLayersRendering: true
+    layers:
+    - state: mount
+      renderingStrategy: NoRotation
+    - state: gun
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.Mounted" ]
+      visible: false
+    - state: ammo
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.MountedAmmo" ]
+      visible: false
+    - state: heat
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.Overheated" ]
+      visible: false
+  - type: WeaponMount
+    fixedWeaponPrototype: CMUMachineGunM2CGunboat
+    canRotateWithoutTool: false # the arc turns with the boat only
+
+
+- type: entity
+  parent: CMUM2CDoorGunDropship
+  id: CMUGunboatMountM60
+  name: M60 gun mount
+  description: An M60 machine gun on a swiveling pintle.
+  suffix: Gunboat
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BoatSeat # keeps the gunner's sprite facing the gun and out of the water
+  - type: Transform # the inherited nest is anchored, which would leave the mount on the tile
+    anchored: false
+    gridTraversal: false
+  - type: CMUDoorGunVisual
+    northSouthGunOffset: 0,0
+  - type: Sprite
+    sprite: CMU14/Objects/Weapons/Guns/DoorGuns/Gunboat/m60.rsi
+    noRot: true
+    offset: 0,0.25 # the gun sits on a pedestal above the deck
+    granularLayersRendering: true
+    layers:
+    - state: mount
+      renderingStrategy: NoRotation
+    - state: gun
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.Mounted" ]
+      visible: false
+    - state: ammo
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.MountedAmmo" ]
+      visible: false
+    - state: heat
+      renderingStrategy: NoRotation
+      rotation: 0
+      map: [ "enum.WeaponMountComponentVisualLayers.Overheated" ]
+      visible: false
+  - type: WeaponMount
+    fixedWeaponPrototype: CMUMachineGunM60Gunboat
+    canRotateWithoutTool: false # the arc turns with the boat only
+
+
+
+- type: entity
+  parent: CMUMachineGunM2CDropshipLoaded
+  id: CMUMachineGunM2CGunboat
+  suffix: Gunboat, Loaded
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: GunRequiresSkills
+    skills: {} # anyone can man the boat's guns
+  - type: GunMuzzleOffset
+    useDirectionalOffsets: true
+    offsetNorth: 0,0.5
+    offsetSouth: 0,-0.22
+    offsetEast: 0.45,0.15
+    offsetWest: -0.5,0.1
+
+- type: entity
+  parent: CMUMachineGunM2CGunboat
+  id: CMUMachineGunM60Gunboat
+  name: M60 machine gun
+  description: A pintle-mounted M60. Chambered in 7.62x51mm.
+  suffix: Gunboat, Loaded
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Gun
+    soundGunshot:
+      path: /Audio/_RMC14/Weapons/Guns/Gunshots/gun_m60.ogg
+      params:
+        volume: -4
+  - type: RMCSelectiveFire
+    baseFireRate: 5
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: cmu-door-gun-magazine-slot
+        startingItem: RMCMagazineLMGM60
+        insertSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        ejectSound: /Audio/_RMC14/Weapons/Guns/Reload/m41_reload.ogg
+        priority: 2
+        whitelist:
+          tags:
+          - RMCMagazineLMGM60
+  - type: GunMuzzleOffset
+    muzzleOffset: 0,0.1
+    useAimDirection: true
+  - type: Overheat
+    maxHeat: 60          # heat before it overheats (default 40)
+    heatPerShot: 1       # heat added per shot
+    cooldownRate: 2      # heat lost per second
+    emergencyCooldownDelay: 2   # seconds you can't fire after overheating
+
+
+- type: entity
+  id: CMUGunboatWreck
+  name: gunboat wreckage
+  description: What is left of an armored gunboat.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: CMU14/Structures/vehicles/gunboat.rsi
+    drawdepth: FloorObjects
+    state: wrecked
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Dynamic
+    canCollide: false
+  - type: CMUZPhysics
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 200
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          CMSheetMetal1:
+            min: 10
+            max: 20
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]

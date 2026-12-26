@@ -75,6 +75,12 @@ public sealed partial class CMUVehicleSeatData
     public Vector2 Offset;
 
     /// <summary>
+    /// Which way the seat faces, relative to the vehicle, e.g. a side-mounted gun.
+    /// </summary>
+    [DataField]
+    public Angle Rotation;
+
+    /// <summary>
     /// Where the rider steps out, in vehicle space.
     /// </summary>
     [DataField]
