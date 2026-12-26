@@ -10,6 +10,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
+using Content.Shared.CMU14.Boats;
 
 namespace Content.Client.CMU14.Vehicle;
 
@@ -68,8 +69,10 @@ public sealed class CMUVehicleSeatVisualSystem : EntitySystem
         _seated.Clear();
         var eyeRotation = _eye.CurrentEye.Rotation;
         var seats = EntityQueryEnumerator<CMUVehicleSeatComponent, StrapComponent, TransformComponent>();
-        while (seats.MoveNext(out _, out var seat, out var strap, out var seatXform))
+        while (seats.MoveNext(out var seatUid, out var seat, out var strap, out var seatXform))
         {
+            if (HasComp<BoatSeatComponent>(seatUid))
+                continue;
             if (strap.BuckledEntities.Count == 0 || seat.Vehicle is not { } vehicle || seatXform.ParentUid != vehicle)
                 continue;
 

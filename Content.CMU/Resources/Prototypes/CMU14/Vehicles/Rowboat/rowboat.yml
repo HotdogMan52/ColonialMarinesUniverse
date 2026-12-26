@@ -25,7 +25,7 @@
       world:
         shape:
           !type:PhysShapeAabb
-          bounds: -0.45,-0.7,0.45,1.7
+          bounds: -0.45,-1.2,0.45,1.2
         density: 500
         mask:
         - Impassable
@@ -54,12 +54,7 @@
     turnInPlace: true
   - type: Boat
   - type: Pullable
-  - type: SlowOnPull
-    slowdowns:
-    - multiplier: 0.15
-      whitelist:
-        components:
-        - MobState
+  - type: Rotatable
 
 - type: entity
   id: CMURowboatSeat

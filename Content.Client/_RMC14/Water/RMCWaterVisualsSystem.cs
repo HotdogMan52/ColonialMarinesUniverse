@@ -16,6 +16,8 @@ using Robust.Shared.Physics.Events;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
+using Content.Shared.Buckle.Components;
+using Content.Shared.CMU14.Boats;
 
 namespace Content.Client._RMC14.Water;
 
@@ -100,7 +102,8 @@ public sealed partial class RMCWaterVisualsSystem : EntitySystem
         }
 
         visual.Water = water;
-        visual.TargetDepth = found && !covered && _water.CanSubmerge(uid) ? Math.Clamp(depth, 0, 32) : 0;
+        var inBoat = TryComp<BuckleComponent>(uid, out var buckle) && HasComp<BoatSeatComponent>(buckle.BuckledTo);
+        visual.TargetDepth = found && !covered && !inBoat && _water.CanSubmerge(uid) ? Math.Clamp(depth, 0, 32) : 0;
         visual.NextSurfaceCheck = _timing.CurTime + TimeSpan.FromSeconds(0.1);
         return found;
     }
@@ -135,7 +138,9 @@ public sealed partial class RMCWaterVisualsSystem : EntitySystem
             }
 
             // Other systems (buckling, carrying, transformations) can replace the offset while immersed.
-            if (sprite.Offset != visual.LastOffset)
+            if (!HasComp<XenoComponent>(uid))
+                visual.BaseOffset = Vector2.Zero;
+            else if (sprite.Offset != visual.LastOffset)
                 visual.BaseOffset = sprite.Offset;
 
             visual.Depth = MathHelper.Lerp(visual.Depth, visual.TargetDepth, Math.Min(1, frameTime * 12));
